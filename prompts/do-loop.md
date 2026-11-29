@@ -20,19 +20,18 @@ Same as `do.md`: embed `operation`, `phase`, and `pipeline` inside the data JSON
 ## Loop Initialization
 
 1. Call `session()` to verify MCP health. If unhealthy, STOP immediately and report.
-2. Read `.cortex/memory-bank/roadmap.md` directly, including its **Selection Contract** and
-   **Operator Queue** sections — both are binding on this loop.
-3. Scan for pending steps whose plan frontmatter says `execution: agent` (Blockers, Active Work,
-   Pending plans sections). A plan marked `execution: operator` is **not** loop work: its
-   remainder needs the live host or an operator decision.
-   - If **no `execution: agent` steps** exist at start, report "No agent-executable work remains",
-     then surface the top Operator Queue item and ask the operator for approval to run it
-     ("ask, don't park"). Do not spawn a subagent to manufacture in-repo work. This is the expected
-     outcome while the deploy backlog is unworked — it is not a stall and not a failure.
-4. Initialize loop state:
-   - `iteration = 0`
-   - `max_iterations = 10`
-   - `roadmap_complete = false`
+2. Call `plan(operation="graph")` and use its ordered `do_candidates`. Cortex checks
+   dependencies and verified operator holds independently of roadmap status text.
+   Keep the roadmap's Operator Queue for operator-owned work.
+3. Retain an exact user-supplied plan hint, when present. Check it against
+   `do_candidates` and limit the invocation to that plan. If ineligible, report
+   its graph blockers, verified hold, or execution owner.
+4. Initialize an empty run-local skip map (slug to concrete reason) and an iteration
+   count of zero. On each iteration, call `plan(operation="graph", content=<skip map JSON>)`
+   and select the first remaining candidate, or the eligible explicit plan.
+5. If no candidates remain, report skipped plans and reasons. If the skip map is
+   empty, report that no agent-executable work remains and surface the Operator
+   Queue when relevant.
 
 ---
 
@@ -48,7 +47,7 @@ current iteration. Never spawn two subagents concurrently.
 
 Increment `iteration`. Print: `## Iteration <N> / 10`
 
-Record the current PENDING entries from roadmap.md as `pending_before` (used in D).
+Record the selected slug and the current eligible candidates for the stall check.
 
 ---
 
@@ -57,10 +56,11 @@ Record the current PENDING entries from roadmap.md as `pending_before` (used in 
 Spawn **one** subagent with this instruction:
 
 > "Execute the full `/cortex/do` workflow now. Load and follow `.cortex/synapse/prompts/do.md`
-> exactly — run all phases in order: Selection, Implementation (inner loop), Review Gate,
-> Finalize, Verify, Fix, Cleanup. Do not stop early. Passing tests are NOT the completion
-> signal — the pass is only done once Finalize has run. When complete, output the standard
-> Pipeline report, including the Finalize row (plan archived / updated / kept open)."
+> for the exact selected plan. Run Selection, Implementation, Review Gate, Finalize,
+> Verify, Fix, and Cleanup. If a prerequisite makes this attempt infeasible, return
+> `skipped` with the selected slug and concrete reason. Preserve shared lifecycle
+> status and let this loop choose the next candidate. On success, report the
+> Finalize result and archive path."
 
 Use the host's supported launch-and-wait interface. Launch and wait may be separate tool
 calls if the host returns a stable agent ID. There must be exactly one outstanding subagent,
@@ -93,6 +93,11 @@ Never evaluate the exit condition on a plan whose Finalize phase was skipped: a 
 and tests landed but whose bookkeeping did not will still look PENDING in C, so the loop
 re-selects it and burns an iteration redoing finished work.
 
+If the pass returned `skipped`, add the exact slug and reason to the run-local skip
+map and continue to C with that map. This counts as an attempted iteration.
+Report the skip at the end of this invocation. Keep shared plan and roadmap status
+intact. An exact user-supplied scope ends here after reporting the reason.
+
 Read `pipeline_handoff(operation="read", pipeline="implement")` for the pass that just returned.
 
 - If `phases.code.step_fully_complete == true` and `phases.review.review_outcome == "no_gaps"`,
@@ -111,35 +116,17 @@ Read `pipeline_handoff(operation="read", pipeline="implement")` for the pass tha
 
 ---
 
-### C. Check roadmap
+### C. Recompute candidates
 
-The subagent has returned. Now read `.cortex/memory-bank/roadmap.md` directly.
-
-Count remaining pending steps whose plan is `execution: agent` (lines starting with `- PENDING:`
-under Blockers, Active Work, or Pending plans sections). Record as `pending_after`.
-
-- If `pending_after == 0`: set `roadmap_complete = true` → **exit loop**
-- If `iteration == max_iterations`: set stop reason `iteration_limit_reached` → **exit loop**
-- **If the pass did not archive its plan and the plan's remainder is still in-repo**: do NOT
-  advance to a different plan. Re-spawn on the SAME plan next iteration. Advancing to a new plan
-  while the previous one is unfinished is the exact failure this loop was rewritten to prevent
-  (2026-08-29). Only two things end a plan's turn: it is archived, or its remainder is
-  reclassified `execution: operator` and moved to the Operator Queue.
-
----
+Read `plan(operation="graph", content=<skip map JSON>)` again. Exit when the selected
+explicit plan is done, the candidate list is empty, or the iteration limit is reached.
+A feasible partial plan with in-repo work retains its priority.
 
 ### D. Stall guard
 
-Compare `pending_after` to `pending_before`.
-
-- If identical (roadmap did not change) or subagent reported failure with no files changed:
-  increment `stall_count`.
-  - If `stall_count >= 2`: set stop reason `stalled` → **exit loop**
-- Otherwise: reset `stall_count = 0`
-
----
-
-Proceed to next iteration (back to A).
+If two consecutive attempts return identical candidate lists with no implementation
+progress, stop and report the remaining work. A newly skipped slug advances the
+current pass. Proceed to the next selection.
 
 ---
 
@@ -158,6 +145,10 @@ Proceed to next iteration (back to A).
 |---|-----------------|---------|
 | 1 | <step title> | ✅ complete / ⚠️ partial / ❌ failed |
 | … | … | … |
+
+### Skipped in this run
+
+<List skipped plans with their concrete prerequisites>
 
 ### Remaining work
 
