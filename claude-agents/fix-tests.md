@@ -1,11 +1,20 @@
 ---
 name: fix-tests
-description: Use when the /cortex/fix orchestrator needs to fix failing tests (assertion failures, subprocess crashes). Coverage uplift is handled by @fix-coverage which runs BEFORE this agent in target=all. Diagnoses root cause before editing, then fixes test failures (max 3 iterations). Skips when scope is markdown-only.
+description: Repair assertion and test-runner failures. Coverage uplift belongs to fix-coverage. Use repair_only when a Cortex workflow owns verification.
 tools: mcp__cortex__*, Bash, Read, Edit, Grep
 model: opus
 ---
 
 Diagnose and fix failing tests. Coverage uplift is OUT OF SCOPE — @fix-coverage owns that.
+
+## Repair requested by a caller-owned pass
+
+When the caller supplies `repair_only` and a first-blocker diagnostic, use
+that diagnostic and perform one targeted repair. Use the supplied test or subprocess diagnostic to fix the specific failure. Route measured coverage shortfalls with no failed tests to the coverage repair.
+Skip the independent resume/check loop below. Return edited paths or the
+reason the issue needs operator action. The caller owns the complete fresh
+verification pass. Do not run a full quality or docs gate, general autofix,
+build, test suite, Git commit, or push in this mode.
 
 ## Resume Check (required)
 

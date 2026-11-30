@@ -2,7 +2,7 @@
 
 The diagnostic dry run creates no Git commit and pushes nothing. A real commit
 requires an explicit staged-final commit request and the standard commit
-authorization. The default two-gate workflow remains unchanged.
+authorization. The standard commit workflow uses the same ordered checks.
 
 A native server may be opted in for one invocation by launching it with
 `CORTEX_STAGED_FINAL_SWIFTPM_PROJECT` equal to the exact canonical project root.
@@ -10,23 +10,20 @@ Check the effective configuration via the MCP tool; do not write tracked
 project configuration just to run a local pilot.
 
 1. Keep one uninterrupted native Cortex MCP connection from checkpoint through
-   final verification. Run Preflight from `commit.md` except Synapse pre-stage:
-   require the existing Synapse gitlink to be unchanged, the checked-out
-   Synapse tree clean and matching the link, and the link already on its remote.
-   If any condition cannot be verified, stop without editing Synapse.
-2. Run staged wiki ingest, local documentation preparation, docs validation
-   and Phase C validation from `commit.md` with normal failure handling.
-   Do not commit or push Synapse. Do not write a Phase A checks result.
-3. Apply all Step 13 scope, sensitive-file and selective staging rules,
-   including temporal memory staging. Write the commit message as text only.
-   All formatting, normalization and source/index writes end here.
-4. Write the `checks` task with `gate_intent: "staged-final"` for this commit
-   run, with no test filter. Call `run_quality_gate()` and poll the same
-   running job without edits. The trusted server runs the full checks,
-   including applicable CI parity, against the frozen candidate. Require
-   status success and `staged_final_authorized: true`. Switch the same task
-   intent to `verify-staged-final`, invoke the tool on the same native
-   connection and require the same authorization.
+   commit or dry-run verification. Follow Preparation and Stage Candidate in
+   `commit.md`. Require an unchanged, clean Synapse gitlink already published
+   on its remote. Preserve local submodule changes if that requirement fails.
+2. Keep the optional mode's validation handoff and record `validate` as
+   `passed` after verifying the staged candidate requirements. Do not write
+   a Phase A `checks` result.
+3. Run the Ordered Pass with `gate_intent: "staged-final"` through
+   `pipeline_handoff(operation="write_task", pipeline="commit", phase="checks")`.
+   In addition to the ordered checks, the server requires full SwiftPM
+   execution and measured coverage at the configured threshold. On a first
+   blocker, follow First Blocker Repair and restage before a fresh pass.
+4. Switch the same task intent to `verify-staged-final`, invoke the tool on
+   the same native connection, and require `staged_final_authorized: true`
+   for the exact staged candidate.
 5. For a dry run, report the verified staged candidate and stop without a
    commit or push. For an explicitly authorized commit, set the same
    `checks` task's `gate_intent` to `"commit-staged-final"` and provide

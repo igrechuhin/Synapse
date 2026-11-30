@@ -102,6 +102,11 @@ Tests that make real network or filesystem calls outside the project MUST:
 
 ## Null Coverage Rollback (MANDATORY)
 
+When the caller owns verification and supplies `repair_only`, use its terminal
+diagnostic. Return any measurement or test-runner problem to the caller. Leave
+all gate retries, builds, unrelated rollback, and fresh measurement to the
+ordered pass. The standalone guidance below applies outside repair-only mode.
+
 If a terminal `run_quality_gate()` result returns `coverage=null` (first resume any `status: "running"` response without editing files):
 
 1. This means the test runner crashed or a collection error made the suite non-runnable.

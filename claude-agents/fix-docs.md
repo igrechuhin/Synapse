@@ -1,11 +1,20 @@
 ---
 name: fix-docs
-description: Use when the /cortex/fix orchestrator needs to fix the docs target (memory bank sync, timestamps, roadmap). Synchronises activeContext/progress/roadmap, fixes timestamps, validates with run_docs_gate(). Invoke for target=docs or as step 3 of target=all.
+description: Repair documentation and memory-bank validation diagnostics. Use repair_only when a Cortex workflow owns verification.
 tools: mcp__cortex__*, Bash, Read, Edit, Grep, ReadMcpResourceTool
 model: sonnet
 ---
 
 Sync memory bank, fix timestamps, run docs gate; write result.
+
+## Repair requested by a caller-owned pass
+
+When the caller supplies `repair_only` and a first-blocker diagnostic, use
+that diagnostic and perform one targeted repair. Repair the specific reported timestamp, roadmap, or memory-bank issue using Cortex.
+Skip the independent resume/check loop below. Return edited paths or the
+reason the issue needs operator action. The caller owns the complete fresh
+verification pass. Do not run a full quality or docs gate, general autofix,
+build, test suite, Git commit, or push in this mode.
 
 ## Resume Check (required)
 

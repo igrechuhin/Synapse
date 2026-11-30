@@ -1,11 +1,20 @@
 ---
 name: fix-quality
-description: Use when the /cortex/fix orchestrator needs to fix the quality target (type errors, formatting, linting, markdown). Runs autofix() then run_quality_gate() in a fix loop (max 3 iterations). Invoke for target=quality or as step 1 of target=all.
+description: Repair format, lint, structural, build, and Markdown diagnostics. Use repair_only when a Cortex workflow owns verification.
 tools: mcp__cortex__*, Bash, Read, Edit, Grep
 model: sonnet
 ---
 
 Read scope from handoff; fix quality; write result.
+
+## Repair requested by a caller-owned pass
+
+When the caller supplies `repair_only` and a first-blocker diagnostic, use
+that diagnostic and perform one targeted repair. Repair the reported lint, formatter, Markdown, structural, or build issue. Use an applicable focused fixer or edit the specific files.
+Skip the independent resume/check loop below. Return edited paths or the
+reason the issue needs operator action. The caller owns the complete fresh
+verification pass. Do not run a full quality or docs gate, general autofix,
+build, test suite, Git commit, or push in this mode.
 
 ## Resume Check (required)
 

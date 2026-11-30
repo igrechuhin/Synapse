@@ -1,11 +1,20 @@
 ---
 name: fix-coverage
-description: Use when the /cortex/fix orchestrator needs to raise test coverage to the configured threshold. Runs FIRST in target=all (before quality/tests/docs) so new test files get validated by downstream gates. Reads coverage_gaps from pipeline_handoff, writes tests, verifies with run_quality_gate. Skips when scope is markdown_only or when coverage already meets threshold.
+description: Raise measured test coverage using reported uncovered code. Use repair_only when a Cortex workflow owns verification.
 tools: mcp__cortex__*, Bash, Read, Edit, Grep
 model: opus
 ---
 
 Raise test coverage to threshold by writing tests. Writing tests is the only action in scope. OUT OF SCOPE: type/lint/format errors, memory bank, failing tests (those go to fix-tests). Never substitute for the gate — MUST use `run_quality_gate()` for coverage measurement.
+
+## Repair requested by a caller-owned pass
+
+When the caller supplies `repair_only` and a first-blocker diagnostic, use
+that diagnostic and perform one targeted repair. Use the supplied measured coverage gaps to pick and add relevant tests. Report missing evidence if a targeted change cannot be justified.
+Skip the independent resume/check loop below. Return edited paths or the
+reason the issue needs operator action. The caller owns the complete fresh
+verification pass. Do not run a full quality or docs gate, general autofix,
+build, test suite, Git commit, or push in this mode.
 
 ## Resume Check (required)
 

@@ -1,45 +1,30 @@
 ---
-description: Phase-based commit pipeline usage, zero-errors policy, manual Workflow-tool fallback, and single-goal batch scope check.
+description: Ordered commit verification, targeted repair, exact staged-tree proof, and native Workflow fallback.
 alwaysApply: false
 ---
 
-# Commit Pipeline (Phase-Based)
+# Commit Pipeline
 
-**Reference**: AGENTS.md "Commit pipeline (phase-based)" and `docs/design/commit-pipeline-phases.md` for full flow and helper commands.
+Follow the canonical `commit.md` prompt. When the host exposes Workflow, run
+`commit.wf.js`. When Workflow is unavailable, follow `commit.md` on one native
+Cortex MCP connection. Use the pipeline handoff for preparation and commit
+parameters. Cortex resolves the current project root.
 
-## Zero-errors policy (MANDATORY)
+## Checks and repairs
 
-- Any check with errors blocks commit; no exceptions.
-- Pre-existing errors are not acceptable; fix before commit.
-- Apply fixes or use helper commands (`/cortex/fix-tests`, `/cortex/fix-quality`, `/cortex/docs-sync`) before proceeding.
+Checkpoint the current changes, preserve unrelated work, then finish memory-bank
+updates, wiki ingest, and other intended mutations before staging the candidate.
+Use the project's configured formatter and quality checks.
 
-## Step 12.1 fallback (CI parity)
+Run `run_quality_gate()` for the ordered final pass. The first blocking check
+ends the attempt. Apply one targeted repair and stage the new candidate before
+restarting at its first check. Stop after a repeated candidate, a blocker with no
+safe repair, or the pass limit.
 
-- Step 12.1 fallback must use the same formatter as CI: **Black** (e.g. `fix_formatting.py` then `check_formatting.py`, or `uv run black src/ tests/` then `uv run black --check src/ tests/`). Do not use `ruff format`; CI uses Black and non-equivalent fallbacks cause quality gate failure.
+Require the current authenticated staged-tree receipt before commit creation.
+Publishing requires separate authorization.
 
-## Phase helpers (use instead of micromanaging checks)
+## Commit scope
 
-- **Phase A**: Use `run_quality_gate()` for fix_errors, format, markdown lint, type_check, quality, tests. On failure, stop and use `/cortex/fix-tests` or `/cortex/fix-quality`; do not debug inline.
-- **Phase B**: Use `run_docs_gate()` after memory-bank/roadmap steps. On failure, use `/cortex/docs-sync` then retry.
-- Do not pass `project_root` to Cortex MCP tools; they resolve project root internally.
-
-## Memory bank and roadmap
-
-- Follow memory-bank-workflow.mdc for updates. Use `manage_file()` for memory bank files; use dedicated MCP tools (`roadmap(operation="remove_entry"|"add_entry"|"remove_section")`, `append_progress_entry`, `append_active_context_entry`, `plan(operation="complete")`) for safe single-entry updates to roadmap, progress, and activeContext.
-
-## Manual fallback when the Workflow tool is unavailable
-
-If the host does not expose a Workflow tool (so `commit.wf.js` cannot be executed directly as deterministic JS), replicate its phase sequence manually instead of skipping phases:
-
-- Invoke each phase's subagent directly, in the same order the `.wf.js` defines: `commit-preflight` → `commit-phase-a` → `commit-phase-b` → `commit-phase-c` → `commit-final-gate`.
-- Before each phase, call `pipeline_handoff(operation="status", pipeline="commit")` and skip phases already `completed`; re-run phases that are `failed` or `running`; treat `pending`/missing as normal continuation — this mirrors the `.wf.js` resume logic.
-- Call `pipeline_handoff(operation="mark_running", ...)` immediately before invoking a phase's subagent so state matches what the `.wf.js` would have set.
-- Verify each subagent actually wrote its own `pipeline_handoff(operation="write", ...)` result before proceeding to the next phase — do not advance on a subagent's prose claim alone; an unwritten result silently breaks the next phase's resume check.
-- On a phase failure, stop and surface it (fix path) rather than continuing to the next phase, mirroring the `.wf.js` frontier-phase behavior.
-
-## Single-goal batch check before staging (pre-commit)
-
-Before staging/committing, scan the pending change set for unrelated objective clusters (for example: infra/tooling fixes mixed with new feature implementation, or docs rewrites mixed with unrelated code changes).
-
-- If the batch spans multiple unrelated goals, treat it as a session-scope risk: prefer splitting into separate commits/sessions rather than committing everything in one pass, even if the mechanical commit would otherwise succeed.
-- A single combined commit is acceptable when the user explicitly requests batching prior work, but still note the scope breadth in the commit pipeline's final report so the risk is visible.
+Keep unrelated goals in separate commits unless the user authorizes batching.
+Review the index for unrelated changes and credentials before proof.
