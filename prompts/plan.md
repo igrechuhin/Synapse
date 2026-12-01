@@ -116,6 +116,19 @@ Before writing the plan body, enforce finite scope:
 3. Include explicit boundaries (`in_scope`, `out_of_scope`) so completion is binary.
 4. If the request contains multiple deliverables, split into separate plans; register each independently.
 
+For a new plan, write one row in `## Success Criteria` for each mandatory requirement.
+In step-by-step mode, put the same rows in the **Verification** section. A small
+plan can use a single row. State recommendations separately with `[recommended]`.
+
+```markdown
+- [required] coverage | Meet the coverage requirement | Read the coverage report | >= 95%
+```
+
+Each row names the requirement, verification method, and expected result. For a
+numeric threshold, use a comparator and number with an optional percent sign.
+Cortex checks row structure and compares structured numeric results. The reviewer
+judges whether the evidence demonstrates the requirement.
+
 **FALLBACK — VIOLATION IF ANY SECTION IS OMITTED**: If `plan(operation="create")` fails (Cursor may strip args), write the plan file using `Write` to `.cortex/plans/{slug}.md`. The file MUST contain ALL of the following sections in this exact order — omitting any section is a schema violation and the plan is invalid:
 
 ```text
@@ -128,6 +141,8 @@ priority: Critical          # Blocker | Critical | High | Medium | Low
 created: <YYYY-MM-DD>
 depends_on: []
 execution: agent
+acceptance: 1
+acceptance_baseline: pending
 ---
 
 ## Goal
@@ -156,8 +171,8 @@ execution: agent
 | Implementation Steps | Numbered, ordered — define the implementation sequence; execute them in order via `/cortex/do` |
 | Verification Checklist | Per-step: what to search for, search scope, files to re-read after changes |
 | Dependencies | Other plans or external work this depends on |
-| Success Criteria | Measurable, binary outcomes |
-| Testing Strategy | 95% coverage target, unit/integration/negative cases, AAA pattern |
+| Success Criteria | Structured required rows with method and expected result |
+| Testing Strategy | Coverage recommendations, project gate requirements, unit/integration/negative cases, AAA pattern |
 | Risks and Mitigation | Table of risks with mitigations |
 
 **After writing, self-verify**: Read the file back and confirm every section header above is present. If any is missing, rewrite the file before proceeding. Do NOT report success until this check passes.
@@ -169,6 +184,10 @@ When planning implementation work, note that agents should use `# AI:` comments 
 **If enriching existing**: Read the existing plan, merge new requirements, update steps and priorities. Write back using `Write` or `Edit`.
 
 For work based on a user request, retain a concise account of the requested acceptance conditions and relevant clarifications in Context, separate from the proposed steps and checklist. If several plans share the request, state which conditions each plan owns and which require another plan.
+
+Use `plan(operation="enrich")` to revise a new plan's acceptance definitions with
+a reason in the existing Change History. An unsealed draft can replace unfinished
+rows. A sealed plan can add criteria while keeping all prior definitions in force.
 
 ### Terminology check (ADVISORY — never blocks)
 
@@ -268,7 +287,7 @@ After writing the final report for this plan-creation run, invoke the post-promp
 
 ## Success Criteria
 
-- Plan file created with ALL required sections: YAML frontmatter, Goal, Context, Scope (in_scope + out_of_scope), Approach, Implementation Steps, Verification Checklist, Dependencies, Success Criteria, Testing Strategy (95% target), Risks and Mitigation
+- Plan file created with ALL required sections: YAML frontmatter, Goal, Context, Scope (in_scope + out_of_scope), Approach, Implementation Steps, Verification Checklist, Dependencies, Success Criteria, Testing Strategy, Risks and Mitigation
 - Self-verify read-back passed — all 10 section headers confirmed present before reporting success
 - Advisory terminology check ran and its result appears in the Terminology report row; plan creation succeeded regardless of findings
 - Plan registered in roadmap

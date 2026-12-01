@@ -1,4 +1,5 @@
 ---
+description: General coding standards for naming, implementation, and quality gates
 alwaysApply: true
 ---
 
@@ -17,6 +18,25 @@ alwaysApply: true
 - **Simple structures**: Prefer simple, readable structures over complex abstractions.
 - **SOLID Principles**: Single Responsibility, Open/Closed, Liskov Substitution, Interface Segregation, Dependency Inversion.
 - **YAGNI**: Implement only what is required today; avoid speculative generality.
+
+## Descriptive Names
+
+Choose names for new and renamed identifiers and files that describe their
+domain role. Keep task, plan, experiment, sprint, and temporary version
+numbers in tracking records. Use recognized domain designations, tickers,
+actual schema versions, and externally required spellings where they convey
+the domain or preserve compatibility.
+
+Review each new or renamed name in the diff. A reviewer must be able to state
+what it represents and what distinguishes it from nearby names using the
+immediate code or directory context. If its meaning depends on a tracking
+record or the reviewer cannot state its role, record the name and location
+as an actionable finding. Cite the governing source and required spelling
+for an otherwise ambiguous external contract or domain designation.
+
+The quality gate rejects recognized tracking markers. For a collision with a
+legitimate name, document the exact path, spelling, and governing source in
+the project's descriptive names exceptions.
 
 ## Formatting
 

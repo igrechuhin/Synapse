@@ -115,6 +115,7 @@ Steps to run inline:
    work, and operator-owned plans. The result already prioritizes in-flight work.
 4. Use an exact plan hint only if its slug is in `do_candidates`. If the hinted plan
    is ineligible, return its exact slug and graph or ownership reason to the caller.
+   Include any criterion problem reported in `acceptance_refusals`.
 5. With no hint, select the first candidate. If none exists, report that no
    agent-executable work remains and surface the Operator Queue when relevant.
 6. Read the `cortex://context` resource for implementation context (zero-arg, reads task from session config). Non-blocking if unavailable.
@@ -182,9 +183,10 @@ Only run this phase when `phases.code.step_fully_complete == true`. If the imple
    - **Security**: no hardcoded secrets, no injection risks, no unvalidated external input
    - **Type safety**: all public functions have return-type annotations; no suppressed type errors
    - **Test coverage**: new public functions have at least one test; critical paths are tested
-   Optional style suggestions (naming, comments) do **not** count as actionable gaps.
+   - **Descriptive names**: For every new or renamed identifier or file, state its role and what distinguishes it from neighboring names using its immediate code or directory context. Cite the governing source and required spelling for an external contract or domain designation that would otherwise be ambiguous. Record names that fail this check as actionable gaps with their locations.
+   Optional style preferences remain advisory.
 3. Normalize the review result into exactly one of:
-   - `no_gaps` — review found no correctness/completeness/security gaps; optional improvement suggestions alone do **not** reopen the plan
+   - `no_gaps` — review found no actionable review gaps; optional improvement suggestions alone do **not** reopen the plan
    - `gaps_found` — review found one or more actionable implementation gaps that must be fixed before completion
 4. For `gaps_found`, build a bounded de-duplicated list of actionable gaps with stable wording. Record concise evidence (file paths, symbols, or issue IDs) for each gap.
 5. Write result:
@@ -224,6 +226,14 @@ pipeline_handoff(operation="read", pipeline="implement")
 Extract: `phases.code.step_fully_complete`, `phases.code.subtask`, `phases.code.files_changed`, `phases.code.coverage`, `phases.select.plan_file`, `phases.select.selected_step`, and when present `phases.review.review_outcome`, `phases.review.gaps`, `phases.review.review_summary`.
 
 **If the roadmap step is fully completed and `phases.review.review_outcome == "no_gaps"`**:
+
+For a versioned acceptance plan, run each required check and compare its observed
+result with the agreed expectation. Before completion, call `plan(operation="get")`
+for the exact plan digest and `plan(operation="enrich", slug=…, content=…)` to record
+each criterion ID, outcome, actual result, and evidence link. Evaluate every
+required threshold independently of the project gate. Repair failed checks and rerun
+them under the existing execution owner. Keep the plan open when a required check
+remains unmet and preserve the observed result for the next attempt.
 
 Call `plan(operation="complete", plan_title="{exact roadmap title}", summary="{summary}", plan_file_name="{filename}.md", progress_entry="**{step_title}** - COMPLETE. {summary}", completion_date="YYYY-MM-DD")`.
 

@@ -295,6 +295,9 @@ function mergeParallelResults(results) {
         "security (no hardcoded secrets, no injection risks), " +
         "type safety (all public functions annotated, no suppressed type errors), " +
         "test coverage (new public functions have tests). " +
+        "For a versioned acceptance plan, check every required method, expected result, " +
+        "observed outcome, and evidence link. Evaluate every required threshold " +
+        "independently of the project gate. " +
         "Normalize to exactly one outcome: " +
         "'no_gaps' — no correctness/completeness/security gaps found; " +
         "'gaps_found' — one or more actionable gaps that must be fixed. " +
@@ -327,7 +330,11 @@ function mergeParallelResults(results) {
       `selected_step="${selection.selected_step}", ` +
       `plan_file="${selection.plan_file ?? "none"}". ` +
       (isFullyComplete && reviewPassed
-        ? "Fully complete path: call plan(operation='complete', ...) to atomically " +
+        ? "Fully complete path: for a versioned plan, read its exact digest using plan(get) " +
+          "and record each required result and evidence link using plan(enrich) before closing. " +
+          "Repair and rerun failed checks under the existing execution owner. " +
+          "Keep the plan open if any mandatory result is still unmet. " +
+          "Call plan(operation='complete', ...) to atomically " +
           "remove roadmap entry, append to activeContext, update progress.md, archive plan. " +
           "NEVER call update_memory_bank for these when using plan(complete)."
         : "Partial/reopened path: " +
