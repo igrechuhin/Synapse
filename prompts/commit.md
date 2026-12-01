@@ -4,6 +4,14 @@ Run this workflow on the current Cortex project after an explicit commit
 request. Preserve unrelated changes. A request to commit grants no authority
 to publish.
 
+## Resume
+
+If an ordered commit was already launched for this request, resume the existing
+commit run and call `run_quality_gate()` with its unchanged checks task before
+starting preparation. Keep polling the existing job while it reports `running`.
+If supplying the returned job ID in the checks task, use `commit_job_id`.
+A result with the original commit SHA and matching tree proceeds to Cleanup.
+
 ## Preparation
 
 1. Call `pipeline_handoff(operation="init", pipeline="commit")`, load
@@ -41,16 +49,17 @@ from this run, report the latest blocker and checkpoint and stop.
 
 ## Ordered Pass
 
-Set `gate_intent: "ordered-final"` and the prepared `candidate_tree` in the
-commit `checks` task through
+Write the authorized commit message as text. Set
+`gate_intent: "run-ordered-commit"`, `commit_message`, and the prepared
+`candidate_tree` in the commit `checks` task through
 `pipeline_handoff(operation="write_task", pipeline="commit", phase="checks")`.
-Use the configured timeout and thresholds. Keep a single native MCP connection
-from this pass through commit creation. For a bridge that strips arguments,
+Use the configured timeout and thresholds. For a bridge that strips arguments,
 follow its handoff routing protocol using the same intent and phase. Do not
 write a synthetic `checks` result.
 
-Call `run_quality_gate()`. While it reports `running`, poll the same live
-worker without changing the candidate. The server tests the exact staged tree:
+Call `run_quality_gate()`. While it reports `running`, call the tool again
+with the existing task. After a disconnect, resume the same commit run and
+poll its existing job. The worker tests the exact staged tree:
 
 1. Check the selected formatter, Synapse format parity, and strict lint.
 2. Check Markdown, spelling, structural limits, and applicable public
@@ -59,10 +68,12 @@ worker without changing the candidate. The server tests the exact staged tree:
    build checks in dependency order.
 4. Run the complete applicable tests and existing coverage policy.
 
-Each check stops the pass on its first blocking outcome. Trust a green pass
-only when both `preflight_passed` and `staged_final_authorized` are true and
-the returned `candidate_tree` matches the prepared tree. Missing proof,
-unconfirmed test completion, timeout, or drift blocks commit creation.
+Each check stops the pass on its first blocking outcome. After the tests pass,
+the same worker verifies the candidate again and creates the local commit using
+the normal Git hooks and the exact reference transaction guard. Require the
+returned `commit_sha` and matching `committed_tree`. A failed or uncertain
+attempt requires a targeted repair and new candidate before another pass.
+Never substitute a shell commit if verification or Git fails.
 
 ## First Blocker Repair
 
@@ -79,17 +90,6 @@ After an effective repair, return to Stage Candidate and rerun the whole
 Ordered Pass from the first check. Allow at most three ordered pass attempts.
 Stop on a blocker that cannot be repaired, a repeated tree, or exhaustion.
 Report the blocking check and diagnostic, attempted repair, and checkpoint.
-
-## Commit
-
-The current uninterrupted native connection must have authenticated the exact
-prepared tree. Write the commit message as text and set the `checks` task to
-`gate_intent: "commit-ordered-final"` with `commit_message` and the same `candidate_tree` via
-`pipeline_handoff(operation="write_task", pipeline="commit", phase="checks")`.
-Call `run_quality_gate()` once. The server consumes the receipt, verifies the
-candidate again, and uses the normal Git hooks and an exact reference
-transaction guard. Require the returned `commit_sha` and matching
-`committed_tree`. Never substitute a shell commit if proof or Git fails.
 
 ## Optional Staged-Final Swift Mode
 
