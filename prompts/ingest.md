@@ -40,13 +40,7 @@ Use:
 
 Append concise cross-reference notes to each relevant existing memory-bank page identified in Step 4 using `manage_file`.
 
-## Step 7: Log ingest operation
-
-Append an ingest operation record:
-
-`update_memory_bank(operation="log_append", operation_type="ingest", title="{title}")`
-
-## Step 8: Report output
+## Step 7: Report output
 
 Return a concise report that includes:
 

@@ -24,7 +24,7 @@ Write `gate_intent: "fix-inputs"` via
 Call `run_quality_gate()` to obtain the read-only `fingerprint`,
 `change_scope`, and `dirty_submodules`. This is an input probe, so it does
 not launch a verification pass. It includes tracked and untracked input content
-and excludes Cortex's generated operations log and temporal metadata.
+and excludes the legacy operations log and timeline database paths.
 Empty, unknown, and configuration-only changes do not prove Markdown-only work.
 
 ### Submodule-first Fix routing

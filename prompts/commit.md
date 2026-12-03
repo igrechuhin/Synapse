@@ -37,8 +37,9 @@ A result with the original commit SHA and matching tree proceeds to Cleanup.
 ## Stage Candidate
 
 Selectively stage authorized files, including the necessary and valid Synapse
-gitlink. Include `.cortex/temporal.db` when present. Review the resulting index
-for unrelated work, ignored files, credentials, and secrets. Separate unrelated
+gitlink. Cortex runtime databases stay local. Use the session runtime cleanup
+operation only when explicitly authorized to retire tracked legacy paths. Review
+the resulting index for unrelated work, ignored files, credentials, and secrets. Separate unrelated
 goals when needed to respect the requested scope. Do not use `git add -A`.
 Preserve unrelated working changes. If they prevent exact validation in the
 current checkout, stop with the checkpoint reference and conflicting paths.
