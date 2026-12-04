@@ -39,6 +39,7 @@ const attemptedTrees = new Set();
 phase("Preparation");
 let candidate = await agent(
   "Read commit.md and perform Preparation and Stage Candidate. Checkpoint first. " +
+    "Apply Scope and Continuation to the original command arguments. " +
     "Prepare the docs and Synapse gitlink without running quality or docs gates, " +
     "creating commits, or publishing. Return ready, snapshot_ref, and the exact " +
     "staged tree hash after the required pipeline handoffs.",
@@ -58,7 +59,9 @@ for (let attempt = 1; attempt <= maxAttempts; attempt++) {
   const result = await agent(
     "Read commit.md and run one Ordered Pass and conditional Commit for the " +
       "prepared stage tree " + candidate.tree + ". Use the same native Cortex MCP " +
-      "connection through proof and commit. Certify the expected tree before " +
+      "connection through proof and commit. Poll the same job through running " +
+      "responses and reconnect to it after a recoverable disconnect. Return only " +
+      "a terminal result. Certify the expected tree before " +
       "committing. Return commit_sha and committed_tree only after the authenticated " +
       "commit operation succeeds. On first failure return first_blocking_check, its " +
       "exact diagnostic in error, and whether repair is safe. Do not repair, retry " +
@@ -96,6 +99,6 @@ for (let attempt = 1; attempt <= maxAttempts; attempt++) {
   );
   if (!candidate?.ready || !candidate.tree || attemptedTrees.has(candidate.tree)) {
     log("Repair produced no new staged candidate");
-    return { success: false, phase: "repair", blocker: result.first_blocking_check, error, checkpoint, attempts: attempt };
+    return { success: false, phase: "repair", blocker: result.first_blocking_check, error, repair_error: candidate?.error, checkpoint, attempts: attempt };
   }
 }

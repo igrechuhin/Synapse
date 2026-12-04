@@ -4,11 +4,30 @@ Run this workflow on the current Cortex project after an explicit commit
 request. Preserve unrelated changes. A request to commit grants no authority
 to publish.
 
+## Scope and Continuation
+
+With explicit `all`, include all eligible changes under the project rules.
+Otherwise honor the requested paths and default to the staged candidate when
+no paths were given. An empty staged scope without `all` is a terminal result.
+Repairs must stay within the authorized candidate scope.
+
+The commit request authorizes the local inspection, selective staging and
+staged-tree identification required below. Use local Git for those steps
+and Cortex MCP for checkpoints, handoffs, verification and commit creation.
+Follow project exclusions and any host approval requirements.
+
+Continue through preparation, staging, waiting, targeted reversible repair,
+recheck and cleanup in the same turn. Report progress in commentary and
+perform the next authorized action without waiting for a user message.
+Use a final response for the verified result or a concrete terminal blocker.
+
 ## Resume
 
 If an ordered commit was already launched for this request, resume the existing
 commit run and call `run_quality_gate()` with its unchanged checks task before
 starting preparation. Keep polling the existing job while it reports `running`.
+Wait between polls using the host's bounded wait when available. A running
+check, elapsed wait interval or recoverable disconnect consumes no attempt.
 If supplying the returned job ID in the checks task, use `commit_job_id`.
 A result with the original commit SHA and matching tree proceeds to Cleanup.
 
@@ -72,8 +91,10 @@ poll its existing job. The worker tests the exact staged tree:
 Each check stops the pass on its first blocking outcome. After the tests pass,
 the same worker verifies the candidate again and creates the local commit using
 the normal Git hooks and the exact reference transaction guard. Require the
-returned `commit_sha` and matching `committed_tree`. A failed or uncertain
-attempt requires a targeted repair and new candidate before another pass.
+returned `commit_sha` and matching `committed_tree`. Resolve an uncertain
+result by reconnecting to the original job before considering a repair.
+A confirmed failure can proceed to repair when the first blocker is actionable
+within the requested scope.
 Never substitute a shell commit if verification or Git fails.
 
 ## First Blocker Repair
@@ -86,10 +107,13 @@ verification to Commit. Correct a missing prerequisite only when
 authorized and available. Use focused formatting or Markdown repair when
 needed. Do not run a general autofix or a separate verification gate inside
 the repair, because it can build or run tests while earlier checks are red.
+When a repair helper is unavailable, apply a safe, targeted repair inline.
 
 After an effective repair, return to Stage Candidate and rerun the whole
 Ordered Pass from the first check. Allow at most three ordered pass attempts.
-Stop on a blocker that cannot be repaired, a repeated tree, or exhaustion.
+Count distinct terminal passes across the same invocation, including after
+reconnection. Stop on a blocker that cannot be repaired, a repeated tree,
+or exhaustion. Preserve the checkpoint and failed-pass evidence on each stop.
 Report the blocking check and diagnostic, attempted repair, and checkpoint.
 
 ## Optional Staged-Final Swift Mode
