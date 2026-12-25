@@ -69,7 +69,7 @@ const SELECTION_SCHEMA = {
     scope: { type: ["string", "null"] },
     selection_source: {
       type: "string",
-      enum: ["explicit_plan", "roadmap_priority", "roadmap_complete"]
+      enum: ["explicit_plan", "roadmap_priority", "roadmap_complete", "blocked"]
     },
     roadmap_section: { type: ["string", "null"] },
     partial_progress: { type: ["string", "null"] },
@@ -160,6 +160,8 @@ function mergeParallelResults(results) {
       "if present, print the summary. Read roadmap via manage_file(file_name='roadmap.md', operation='read'). " +
       "If a plan hint was provided (/cortex/do @<path>), read that plan directly. " +
       "Otherwise select the next pending step by priority: Blockers > Active Work > Pending plans. " +
+      "If pending steps exist but none is eligible, return selection_source='blocked' " +
+      "with status='blocked', selected_step='' and the reason in error. " +
       "If no pending steps: return selection_source='roadmap_complete'. " +
       "Read cortex://context and cortex://rules (non-blocking). " +
       "If plan_file exists, read it and extract: implementation steps, success criteria, " +
@@ -173,6 +175,10 @@ function mergeParallelResults(results) {
     }
   );
 
+  // AI: A blocked queue still has unfinished work. Never dispatch its implementer.
+  if (selection.selection_source === "blocked" || selection.status === "blocked") {
+    return { success: false, phase: "selection", reason: "blocked", error: selection.error };
+  }
   if (selection.selection_source === "roadmap_complete") {
     log("Selection: roadmap complete — no pending steps.");
     return { success: false, phase: "selection", reason: "roadmap_complete" };

@@ -1,5 +1,12 @@
 # Do Loop
 
+For `/cortex:do --preview`, call only
+`pipeline_handoff(operation="preview", pipeline="implement")` before starting
+the loop. Pass any explicit run-local exclusions in `data.skips` as a map
+from slug to reason. Return the preview or the unavailable reason and stop.
+Do not initialize a session, write a task, or launch any agent. Execution
+must always select again.
+
 Execute `/cortex/do` repeatedly via subagents until the roadmap is complete or the iteration
 limit is reached. Each subagent runs one full `/cortex/do` pass (Selection → Implementation →
 Review Gate → Finalize → Verify → Fix → Cleanup). After each pass the orchestrator checks the

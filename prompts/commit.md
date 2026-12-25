@@ -1,5 +1,13 @@
 # Commit Changes
 
+For `/cortex:commit --preview`, call only
+`pipeline_handoff(operation="preview", pipeline="commit")` before resume or
+preparation. For explicit `all`, pass `data={"scope":"all"}`. For named
+paths, pass `data={"scope":"paths","paths":["relative/path"]}` with the
+requested paths. Return the preview or the unavailable reason and stop.
+Preview grants no permission to prepare, stage, commit or publish. An actual
+commit must verify the current candidate independently.
+
 Run this workflow on the current Cortex project after an explicit commit
 request. Preserve unrelated changes. A request to commit grants no authority
 to publish.

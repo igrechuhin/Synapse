@@ -1,5 +1,11 @@
 # Do
 
+For `/cortex:do --preview`, call only
+`pipeline_handoff(operation="preview", pipeline="implement")` with any
+explicit run-local exclusions in `data.skips` as a map from slug to reason.
+Report the result or the unavailable reason and stop before initialization.
+Run selection again when executing.
+
 **CRITICAL**: Execute ALL phases below AUTOMATICALLY. Do NOT pause, summarize, or ask for confirmation between phases. Start with Selection immediately.
 
 **Atomicity**: Complete each feasible plan end to end. If a prerequisite makes the
