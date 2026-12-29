@@ -31,6 +31,16 @@
           "description": "Agent workflow and self-improvement loop (mandatory)"
         },
         {
+          "file": "bounded-external-research.mdc",
+          "priority": 91,
+          "keywords": [
+            "external research",
+            "primary sources",
+            "research survey"
+          ],
+          "description": "Bound a broad external research survey or multi-source comparison."
+        },
+        {
           "file": "coding-standards.mdc",
           "priority": 90,
           "keywords": [
@@ -75,6 +85,16 @@
           "description": "Only the operator may declare a data defect acceptable; surface, quantify and investigate every imperfection"
         },
         {
+          "file": "evidence-visualization.mdc",
+          "priority": 91,
+          "keywords": [
+            "evidence visualization",
+            "chart",
+            "data table"
+          ],
+          "description": "Visualize verified measurements in evidence charts and data tables."
+        },
+        {
           "file": "maintainability.mdc",
           "priority": 80,
           "keywords": [
@@ -112,6 +132,16 @@
             "environment"
           ],
           "description": "No blanket test skipping; every skip must be justified with linked ticket"
+        },
+        {
+          "file": "operational-dashboard.mdc",
+          "priority": 91,
+          "keywords": [
+            "operational dashboard",
+            "service health",
+            "freshness"
+          ],
+          "description": "Inspect or design a responsive operational dashboard for service health."
         },
         {
           "file": "predict-before-you-edit.mdc",

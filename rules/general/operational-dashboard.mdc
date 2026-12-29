@@ -1,0 +1,24 @@
+---
+description: Inspect or design a responsive operational dashboard for service health.
+alwaysApply: false
+---
+
+# Operational dashboards
+
+Apply only to monitoring interfaces. Preserve read-only access and existing
+controls. Use one term per state.
+
+1. Put the verification state, data freshness and failures in the first
+   screen. Include the source timestamp, UTC offset and age. Distinguish a new
+   receiver report from a fresh source observation.
+2. Label stale, missing and unavailable reports. After a refresh failure, mark
+   the live state as unknown. Identify the last successful observation. Do not
+   imply success when evidence is absent.
+3. Use readable contrast, text labels, semantic headings and keyboard access.
+   Let details reflow or scroll within a labeled region.
+4. Inspect the rendered desktop and mobile views. Review the first screen,
+   clipping, focus and access to details. Compare visible state with the
+   read-only response. Exercise failure states with an isolated replay.
+   Report observed gaps without changing the monitored service.
+
+Adapted from [Google Gemini Demolab, Frontend Design](https://github.com/google-gemini/demolab/blob/main/skills/gemini-frontend-design/SKILL.md).

@@ -1,0 +1,21 @@
+---
+description: Visualize verified measurements in evidence charts and data tables.
+alwaysApply: false
+---
+
+# Evidence visualization
+
+Apply only when a visual helps explain verified data. Honor text-only requests.
+Use a native table for exact lookup. Use HTML or SVG for a chart that reveals
+a pattern. Leave workflow-specific rendering to its owner.
+
+1. Identify the source artifact, execution ID, split, units, sample count and coverage.
+   Keep splits separate. Label measured values and distinguish estimates.
+2. Plot series and metrics from the source. Keep missing points as gaps. Do not replace
+   them with zero or join a line across them. Explain transformations and
+   rounding. Supply exact values in accessible text.
+3. Render the result. Compare each label, plotted position, scale and gap
+   with the source. Confirm that units and coverage remain visible. Report any
+   unverified value. Do not infer a business outcome from a proxy metric.
+
+Adapted from [Google Gemini Demolab, Research Visuals](https://github.com/google-gemini/demolab/blob/main/skills/research-visuals/SKILL.md).

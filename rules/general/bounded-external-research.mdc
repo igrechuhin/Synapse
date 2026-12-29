@@ -1,0 +1,26 @@
+---
+description: Bound a broad external research survey or multi-source comparison.
+alwaysApply: false
+---
+
+# Bounded external research
+
+Apply only to complex external investigations. Keep single facts on the
+direct path. Leave internal lookups to `ask`, source filing to `ingest`
+and option analysis to `explore`.
+
+1. Define the decision and time range. Split the topic into independent
+   tracks. Give each track a question, a source type and a numeric search limit.
+   Set a total limit before the first search. Work directly unless the operator
+   authorizes delegation.
+2. Read primary sources. Cite the passage, date or data that supports each
+   material claim. Compare conflicting observations on the same basis.
+3. Stop each track when the evidence resolves its question or its limit is reached.
+   Stop all searches at the total limit. Record gaps and the observation needed
+   to resolve each gap. Apply the existing MEASURED, INFERRED and UNRESOLVED
+   labels. A search result snippet cannot establish a cause.
+
+Use one term per concept. Follow ASD-STE100 Issue 9 principles for English
+technical prose. Preserve the requested response language.
+
+Adapted from [Google Gemini Demolab, Deep Research](https://github.com/google-gemini/demolab/blob/main/skills/deep-research/SKILL.md).
